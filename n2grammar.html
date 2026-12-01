@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N2 语法记忆卡</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif; background:#f4f6f9; color:#1f2937; }
+header { position:sticky; top:0; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.08); z-index:10; }
+.tabs { display:flex; max-width:720px; margin:0 auto; }
+.tabs button { flex:1; padding:14px 4px; border:none; background:none; font-size:15px; color:#6b7280; cursor:pointer; border-bottom:3px solid transparent; }
+.tabs button.active { color:#2563eb; border-bottom-color:#2563eb; font-weight:600; }
+.wrap { max-width:720px; margin:0 auto; padding:16px; }
+.card { background:#fff; border-radius:16px; padding:24px; box-shadow:0 2px 10px rgba(0,0,0,.06); min-height:320px; display:flex; flex-direction:column; }
+.card .tag { font-size:12px; color:#9ca3af; margin-bottom:8px; }
+.card .pattern { font-size:26px; font-weight:700; color:#111827; margin:16px 0; line-height:1.4; }
+.card .flip-hint { color:#6b7280; font-size:13px; margin-top:auto; text-align:center; }
+.card .back-info { font-size:15px; line-height:1.8; }
+.card .back-info .jp { color:#111827; font-weight:600; }
+.card .back-info .cn { color:#4b5563; }
+.lbl { display:inline-block; background:#eff6ff; color:#2563eb; font-size:12px; padding:2px 8px; border-radius:6px; margin-right:6px; }
+.btns { display:flex; gap:10px; margin-top:16px; }
+.btns button { flex:1; padding:14px; border:none; border-radius:12px; font-size:15px; cursor:pointer; color:#fff; font-weight:600; }
+.b-fail { background:#ef4444; } .b-hard { background:#f59e0b; } .b-good { background:#10b981; }
+.progress { font-size:13px; color:#6b7280; margin-top:12px; text-align:center; }
+.quiz-opt { display:block; width:100%; text-align:left; padding:14px; margin:8px 0; border:1px solid #e5e7eb; border-radius:12px; background:#fff; font-size:15px; cursor:pointer; }
+.quiz-opt.correct { border-color:#10b981; background:#ecfdf5; }
+.quiz-opt.wrong { border-color:#ef4444; background:#fef2f2; }
+.quiz-opt:disabled { cursor:default; }
+.qtext { font-size:17px; line-height:1.7; margin:16px 0; }
+.qtext .blank { color:#2563eb; font-weight:700; }
+.list-item { background:#fff; border-radius:12px; padding:14px 16px; margin:8px 0; box-shadow:0 1px 4px rgba(0,0,0,.05); cursor:pointer; }
+.list-item .p { font-weight:700; color:#111827; }
+.list-item .m { color:#6b7280; font-size:14px; margin-top:4px; }
+.list-item .detail { display:none; margin-top:10px; font-size:14px; line-height:1.8; color:#374151; border-top:1px dashed #e5e7eb; padding-top:10px; }
+.search { width:100%; padding:12px 16px; border:1px solid #e5e7eb; border-radius:12px; font-size:15px; margin-bottom:12px; }
+.stat-box { background:#fff; border-radius:16px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:12px; }
+.stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f3f4f6; font-size:14px; }
+.small-btn { padding:10px 16px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-size:14px; cursor:pointer; margin-top:12px; }
+.ghost-btn { background:#fff; color:#6b7280; border:1px solid #e5e7eb; }
+.score { font-size:40px; font-weight:800; color:#2563eb; text-align:center; margin:20px 0; }
+.speak-btn { border:none; background:#eff6ff; color:#2563eb; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; flex-shrink:0; }
+.speak-btn:active { background:#dbeafe; }
+.speak-small { width:28px; height:28px; font-size:13px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; }
+.fbtn { padding:6px 18px; border:1px solid #e5e7eb; border-radius:16px; background:#fff; font-size:13px; cursor:pointer; color:#6b7280; } .fbtn.active { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tabs">
+    <button class="active" data-t="learn">📖 学习</button>
+    <button data-t="quiz">✏️ 测验</button>
+    <button data-t="list">📚 语法表</button>
+    <button data-t="stat">📊 进度</button>
+    <div class="filters" style="display:flex;justify-content:center;gap:8px;padding:10px 0;">
+    <button class="fbtn active" data-lv="全部">全部</button>
+    <button class="fbtn" data-lv="N2">N2</button>
+    <button class="fbtn" data-lv="N3">N3</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 学习 -->
+  <div id="view-learn">
+    <div class="card" id="learnCard" style="display:none">
+      <div class="tag" id="learnTag"></div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="pattern" id="learnFront"></div>
+        <button class="speak-btn" id="speakFront" title="听发音">🔊</button>
+      </div>
+      <div class="back-info" id="learnBack" style="display:none"></div>
+      <div class="flip-hint" id="flipHint">👆 点卡片看答案</div>
+      <div class="btns" id="learnBtns" style="display:none">
+        <button class="b-fail" data-r="0">不认识</button>
+        <button class="b-hard" data-r="1">模糊</button>
+        <button class="b-good" data-r="2">认识</button>
+      </div>
+      <div class="progress" id="learnProg"></div>
+    </div>
+    <div class="card" id="learnEmpty" style="text-align:center; color:#6b7280; line-height:2;">
+      <div style="font-size:48px; margin:20px 0;">🎉</div>
+      <div id="learnEmptyText"></div>
+      <div style="margin-top:16px">
+        <button class="small-btn" id="btnAddMore">再学一组新语法（+10）</button>
+        <button class="small-btn ghost-btn" id="btnReset">重置全部进度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 测验 -->
+  <div id="view-quiz" style="display:none">
+    <div class="card" id="quizArea">
+      <div class="tag" id="quizTag"></div>
+      <div class="qtext" id="quizText"></div>
+      <div id="quizOpts"></div>
+      <div class="progress" id="quizProg"></div>
+    </div>
+    <div class="card" id="quizResult" style="display:none; text-align:center;">
+      <div style="font-size:20px; color:#6b7280;">本轮得分</div>
+      <div class="score" id="quizScore"></div>
+      <button class="small-btn" id="btnQuizAgain">再来一轮</button>
+    </div>
+  </div>
+
+  <!-- 语法表 -->
+  <div id="view-list" style="display:none">
+    <input class="search" id="searchBox" placeholder="搜索语法点，如：に際して / 虽然 / ために">
+    <div id="listBox"></div>
+  </div>
+
+  <!-- 进度 -->
+  <div id="view-stat" style="display:none">
+    <div class="stat-box">
+      <div style="font-weight:700; margin-bottom:8px;">记忆进度 <span id="statRange" style="float:right;color:#9ca3af;font-size:12px;font-weight:400;"></span></div>
+      <div class="stat-row"><span>未学习</span><span id="stNew"></span></div>
+      <div class="stat-row"><span>学习中（间隔 ≤ 2 天）</span><span id="stLearn"></span></div>
+      <div class="stat-row"><span>已巩固（间隔 4 天+）</span><span id="stGood"></span></div>
+      <div class="stat-row"><span>已掌握（间隔 8 天+）</span><span id="stMaster"></span></div>
+      <div class="stat-row"><span>今日已复习</span><span id="stToday"></span></div>
+    </div>
+    <div class="stat-box">
+      <div style="font-weight:700; margin-bottom:8px;">跨设备同步（手机 ⇄ 电脑）</div>
+      <div style="font-size:13px;color:#6b7280;margin-bottom:8px;">换设备：旧设备点「导出进度」复制代码 → 新设备粘贴代码后点「导入进度」。</div>
+      <textarea id="syncArea" style="width:100%;height:70px;border:1px solid #e5e7eb;border-radius:10px;padding:8px;font-size:12px;margin-bottom:8px;" placeholder="在这里粘贴进度码"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="small-btn" id="btnExport" style="margin-top:0;">📤 导出进度</button>
+        <button class="small-btn ghost-btn" id="btnImport" style="margin-top:0;">📥 导入进度</button>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div style="font-weight:700; margin-bottom:8px;">设置</div>
+      <div class="stat-row"><span>每日新语法数量</span>
+        <select id="dailyNew" style="padding:6px 10px; border-radius:8px; border:1px solid #e5e7eb;">
+          <option value="5">5 个</option><option value="10" selected>10 个</option>
+          <option value="15">15 个</option><option value="20">20 个</option>
+          <option value="30">30 个</option><option value="50">50 个</option>
+        </select>
+      </div>
+      <button class="small-btn ghost-btn" id="btnReset2" style="margin-top:16px;">重置全部学习进度</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+{p:"～に際して",f:"に際して",c:"名詞＋に際して／動詞辞書形＋に際して",m:"在…之际；当…的时候（正式场合）",e:"帰国＿＿＿、お世話になった方々にあいさつをした。",t:"回国之际，向关照过我的人道了别。"},
+{p:"～に先立って",f:"に先立って",c:"名詞＋に先立って",m:"在…之前（先于…）",e:"開会＿＿＿、委員長があいさつをした。",t:"会议开始之前，委员长先致辞。"},
+{p:"～にあたって",f:"にあたって",c:"名詞＋にあたって／動詞辞書形＋にあたって",m:"值此…之际；在开始…的时候",e:"新生活を始める＿＿＿、部屋を借りた。",t:"在开始新生活之际，租了房子。"},
+{p:"～最中に",f:"最中に",c:"名詞＋の最中に／動詞ている形＋最中に",m:"正…的时候（进行中）",e:"会議の＿＿＿、電話がかかってきた。",t:"正在开会的时候，来了电话。"},
+{p:"～うちに",f:"うちに",c:"動詞辞書形・ている形＋うちに／名詞＋のうちに",m:"趁…的时候",e:"若い＿＿＿、いろいろな国を旅行したい。",t:"想趁年轻去各个国家旅行。"},
+{p:"～ないうちに",f:"ないうちに",c:"動詞ない形＋うちに",m:"趁还没…（就）",e:"雨が降り出さ＿＿＿、家に帰ろう。",t:"趁还没下雨，回家吧。"},
+{p:"～一方で",f:"一方で",c:"動詞・い形容詞辞書形＋一方で／名詞・な形＋である一方で",m:"一方面…另一方面（同时）",e:"彼は歌手である＿＿＿、俳優としても活躍している。",t:"他一方面是歌手，另一方面作为演员也很活跃。"},
+{p:"～ものの",f:"ものの",c:"動詞・い形容詞普通形＋ものの／名詞・な形＋であるものの",m:"虽然…但是（承认前项，后项多不如意）",e:"高いお金を払った＿＿＿、満足できるサービスではなかった。",t:"虽然付了很多钱，但服务并不令人满意。"},
+{p:"～ながら（も）",f:"ながら",c:"動詞ます形＋ながら（も）／名詞・い形・な形＋ながら（も）",m:"虽然…却…（逆接）",e:"狭い＿＿＿、楽しい我が家だ。",t:"虽然狭小，却是快乐的家。"},
+{p:"～つつある",f:"つつある",c:"動詞ます形＋つつある",m:"正在逐步…（持续变化中，书面语）",e:"地球の気温は上昇し＿＿＿。",t:"地球的气温正在逐步上升。"},
+{p:"～つつ（も）",f:"つつ",c:"動詞ます形＋つつ（も）",m:"一边…一边；虽然…却（书面语）",e:"悪いと知り＿＿＿、ついやってしまった。",t:"明知不对，却还是做了。"},
+{p:"～ざるを得ない",f:"ざるを得ない",c:"動詞ない形＋ざるを得ない（する→せざるを得ない）",m:"不得不…（别无选择）",e:"社長の命令なので、従わ＿＿＿。",t:"因为是社长的命令，不得不服从。"},
+{p:"～かねない",f:"かねない",c:"動詞ます形＋かねない",m:"很可能…（多指不好的结果）",e:"そんなスピードで運転したら、事故を起こし＿＿＿。",t:"以那种速度开车，很可能出事故。"},
+{p:"～かねる",f:"かねる",c:"動詞ます形＋かねる",m:"难以…；不便…（委婉拒绝）",e:"その質問にはお答えし＿＿＿。",t:"那个问题难以回答。"},
+{p:"～に越したことはない",f:"に越したことはない",c:"動詞・い形普通形＋に越したことはない／名詞・な形＋であるに越したことはない",m:"…再好不过；有备无患",e:"お金はある＿＿＿。",t:"钱越多越好。"},
+{p:"～ことから",f:"ことから",c:"動詞・い形普通形＋ことから／名詞・な形＋であることから",m:"因为…（据此判断）；从…得名",e:"彼は英語が話せる＿＿＿、海外出張が多い。",t:"因为他会说英语，所以经常去海外出差。"},
+{p:"～だけに",f:"だけに",c:"動詞・い形普通形＋だけに／名詞・な形＋であるだけに",m:"正因为…所以更加…",e:"期待していた＿＿＿、不合格のショックは大きかった。",t:"正因为期待很高，落榜的打击才更大。"},
+{p:"～ばかりか",f:"ばかりか",c:"動詞・い形普通形＋ばかりか／名詞・な形＋であるばかりか",m:"不仅…而且…",e:"彼は頭がいい＿＿＿、努力家でもある。",t:"他不仅聪明，还很努力。"},
+{p:"～はもとより",f:"はもとより",c:"名詞＋はもとより",m:"…自不必说；不用说…",e:"このレストランは味＿＿＿、サービスも素晴らしい。",t:"这家餐厅味道自不必说，服务也很棒。"},
+{p:"～を問わず",f:"を問わず",c:"名詞＋を問わず",m:"不论…；不分…",e:"この仕事は経験＿＿＿、応募できる。",t:"这份工作不问经验，都可以应聘。"},
+{p:"～に限らず",f:"に限らず",c:"名詞＋に限らず",m:"不仅限于…；不光是…",e:"若者＿＿＿、お年寄りにも人気がある。",t:"不仅限于年轻人，在老年人中也很受欢迎。"},
+{p:"～に限って",f:"に限って",c:"名詞＋に限って",m:"偏偏…（坏事总赶在…的时候）",e:"寝坊してはいけない日に＿＿＿、目覚ましが鳴らなかった。",t:"偏偏在不能睡过头的日子，闹钟没响。"},
+{p:"～にかかわらず",f:"にかかわらず",c:"名詞＋にかかわらず",m:"无论…都…（与…无关）",e:"このイベントは年齢＿＿＿、誰でも参加できる。",t:"这个活动不论年龄，谁都可以参加。"},
+{p:"～にもかかわらず",f:"にもかかわらず",c:"動詞・い形普通形＋にもかかわらず／名詞＋にもかかわらず",m:"尽管…却…（逆接，书面）",e:"大雨＿＿＿、試合は行われた。",t:"尽管下着大雨，比赛还是举行了。"},
+{p:"～に反して",f:"に反して",c:"名詞＋に反して",m:"与…相反；违反…",e:"期待＿＿＿、結果はよくなかった。",t:"与期待相反，结果不好。"},
+{p:"～に応じて",f:"に応じて",c:"名詞＋に応じて",m:"根据…；按照…",e:"収入＿＿＿、税金を払う。",t:"根据收入纳税。"},
+{p:"～次第で",f:"次第で",c:"名詞＋次第で",m:"取决于…；全凭…",e:"努力＿＿＿、結果は変わる。",t:"结果如何，全凭努力。"},
+{p:"～次第",f:"次第",c:"動詞ます形＋次第",m:"一…就立刻…",e:"準備ができ＿＿＿、出発します。",t:"一准备好，就出发。"},
+{p:"～上で",f:"上で",c:"動詞た形＋上で／名詞＋の上で",m:"在…之后（再…）；在…方面",e:"よく考えた＿＿＿、返事します。",t:"仔细考虑之后再回复。"},
+{p:"～上は",f:"上は",c:"動詞た形・辞書形＋上は",m:"既然…就…（下定决心）",e:"約束した＿＿＿、最後までやり抜く。",t:"既然约定了，就要坚持到底。"},
+{p:"～限りでは",f:"限りでは",c:"動詞普通形＋限りでは",m:"据…所知；就…范围来看",e:"私が知っている＿＿＿、彼はまだ独身だ。",t:"据我所知，他还是单身。"},
+{p:"～限り",f:"限り",c:"動詞辞書形・ている形＋限り",m:"只要…就…",e:"生きている＿＿＿、挑戦を続けたい。",t:"只要活着，就想继续挑战。"},
+{p:"～ところを見ると",f:"ところを見ると",c:"動詞普通形＋ところを見ると",m:"从…（情形）来看（做出判断）",e:"彼が笑っている＿＿＿、試験はうまくいったのだろう。",t:"看他笑着的样子，考试大概考得不错。"},
+{p:"～に違いない",f:"に違いない",c:"動詞・い形普通形＋に違いない／名詞・な形＋であるに違いない",m:"一定…；肯定…",e:"あの人は日本人＿＿＿。",t:"那个人一定是日本人。"},
+{p:"～にすぎない",f:"にすぎない",c:"動詞・い形普通形＋にすぎない／名詞・な形＋であるにすぎない",m:"只不过…而已",e:"これはただの噂＿＿＿。",t:"这只不过是谣言。"},
+{p:"～にほかならない",f:"にほかならない",c:"名詞＋にほかならない",m:"正是…；无非是…（书面）",e:"成功は努力の結果＿＿＿。",t:"成功正是努力的结果。"},
+{p:"～に基づいて",f:"に基づいて",c:"名詞＋に基づいて",m:"基于…；根据…",e:"データ＿＿＿、分析した。",t:"基于数据进行了分析。"},
+{p:"～をもとに",f:"をもとに",c:"名詞＋をもとに（して）",m:"以…为基础；根据…",e:"この映画は実話＿＿＿作られた。",t:"这部电影是根据真实故事制作的。"},
+{p:"～を通じて",f:"を通じて",c:"名詞＋を通じて",m:"通过…；整个…期间",e:"インターネット＿＿＿、世界中のニュースを知ることができる。",t:"通过互联网可以了解全世界的新闻。"},
+{p:"～をめぐって",f:"をめぐって",c:"名詞＋をめぐって",m:"围绕…（争论、纠纷）",e:"遺産＿＿＿、兄弟が争った。",t:"围绕遗产，兄弟之间起了争执。"},
+{p:"～をはじめ",f:"をはじめ",c:"名詞＋をはじめ（として）",m:"以…为首；…等",e:"日本には富士山＿＿＿、美しい山がたくさんある。",t:"日本以富士山为首，有许多美丽的山。"},
+{p:"～を中心に",f:"を中心に",c:"名詞＋を中心に（して）",m:"以…为中心",e:"東京＿＿＿、関東地方に人口が集中している。",t:"以东京为中心，人口集中在关东地区。"},
+{p:"～をきっかけに",f:"をきっかけに",c:"名詞＋をきっかけに（して）",m:"以…为契机（开始…）",e:"留学＿＿＿、日本の文化に興味を持つようになった。",t:"以留学为契机，开始对日本文化产生兴趣。"},
+{p:"～あまり",f:"あまり",c:"動詞・い形普通形＋あまり／名詞＋のあまり",m:"因为过于…而…",e:"嬉しさの＿＿＿、涙が出た。",t:"因为太高兴，流下了眼泪。"},
+{p:"～以上は",f:"以上は",c:"動詞・い形普通形＋以上は／名詞・な形＋である以上は",m:"既然…就（必须）…",e:"日本に住んでいる＿＿＿、日本の法律を守らなければならない。",t:"既然住在日本，就必须遵守日本的法律。"},
+{p:"～にしろ～にしろ",f:"にしろ",c:"動詞・い形普通形＋にしろ／名詞・な形＋であるにしろ",m:"无论…还是…（列举两种情况）",e:"賛成＿＿＿反対＿＿＿、意見を言ってください。",t:"无论赞成还是反对，请说出意见。"},
+{p:"～といった",f:"といった",c:"名詞＋といった",m:"…之类的；…等",e:"リンゴ、バナナ＿＿＿果物が好きだ。",t:"我喜欢苹果、香蕉之类的水果。"},
+{p:"～ことだから",f:"ことだから",c:"名詞＋の＋ことだから",m:"（他/她这个人）嘛…肯定…（对熟人的判断）",e:"彼の＿＿＿、きっとまた遅刻してくるだろう。",t:"他这个人啊，一定又会迟到吧。"},
+{p:"～ことなく",f:"ことなく",c:"動詞辞書形＋ことなく",m:"不…而…（书面语）",e:"彼は休む＿＿＿、働き続けた。",t:"他不停地工作，从不休息。"},
+{p:"～ことになっている",f:"ことになっている",c:"動詞辞書形・ない形＋ことになっている",m:"规定…；约定俗成…",e:"この建物の中では禁煙＿＿＿。",t:"规定这座建筑物内禁烟。"},
+{p:"～たところで",f:"たところで",c:"動詞た形＋ところで",m:"即使…也（无济于事）",e:"今から急いだ＿＿＿、間に合わない。",t:"就算现在赶，也来不及了。"},
+{p:"～どころか",f:"どころか",c:"動詞・い形・な形普通形＋どころか／名詞＋どころか",m:"岂止…反而…；别说…连…都…",e:"彼は英語＿＿＿、日本語も話せない。",t:"他别说英语了，连日语也不会说。"},
+{p:"～どころではない",f:"どころではない",c:"名詞＋どころではない／動詞辞書形＋どころではない",m:"根本不是…的时候；顾不上…",e:"仕事が忙しくて、旅行＿＿＿。",t:"工作太忙，根本不是旅行的时候。"},
+{p:"～くらいなら",f:"くらいなら",c:"動詞辞書形＋くらいなら",m:"与其…不如…（后者更好）",e:"あんな店で食べる＿＿＿、家で食べたほうがいい。",t:"与其在那种店吃，不如在家吃。"},
+{p:"～はともかく",f:"はともかく",c:"名詞＋はともかく（として）",m:"…暂且不说；先不论…",e:"値段＿＿＿、味は最高だ。",t:"价格先不说，味道是最棒的。"},
+{p:"～もさることながら",f:"もさることながら",c:"名詞＋もさることながら",m:"…自不必说，…也…（书面）",e:"彼は才能＿＿＿、努力もすごい。",t:"他的才能自不必说，努力也很了不起。"},
+{p:"～を抜きにして",f:"を抜きにして",c:"名詞＋を抜きにして（は）",m:"抛开…不谈；没有…的话",e:"冗談＿＿＿、真面目に話しましょう。",t:"不开玩笑，认真谈吧。"},
+{p:"～ならでは",f:"ならでは",c:"名詞＋ならでは（の）",m:"只有…才有的；…特有的",e:"京都＿＿＿景色だ。",t:"这是只有京都才有的景色。"},
+{p:"～げ",f:"げ",c:"い形語幹・な形語幹＋げ",m:"…的样子；…的神情",e:"彼女は自信あり＿＿＿にうなずいた。",t:"她自信满满地点了点头。"},
+{p:"～っぽい",f:"っぽい",c:"名詞＋っぽい／動詞ます形＋っぽい／い形語幹＋っぽい",m:"容易…；有…倾向；像…（多负面）",e:"この牛乳、水＿＿＿くてまずい。",t:"这牛奶水了吧唧的，很难喝。"},
+{p:"～がち",f:"がち",c:"名詞＋がち／動詞ます形＋がち",m:"容易…；往往…（负面倾向）",e:"冬は家にこもり＿＿＿だ。",t:"冬天容易窝在家里。"},
+{p:"～気味",f:"気味",c:"名詞＋気味／動詞ます形＋気味",m:"有点…的倾向；稍微…",e:"最近、疲れ＿＿＿だ。",t:"最近有点累。"},
+{p:"～きる",f:"きる",c:"動詞ます形＋きる",m:"…完；彻底…；完全…",e:"マラソンを走り＿＿＿た。",t:"马拉松跑完全程了。"},
+{p:"～かける",f:"かける",c:"動詞ます形＋かける",m:"做了一半；眼看就要…",e:"言い＿＿＿て、やめた。",t:"话说到一半，不说了。"},
+{p:"～だらけ",f:"だらけ",c:"名詞＋だらけ",m:"满是…；净是…（负面）",e:"部屋がゴミ＿＿＿だ。",t:"房间里满是垃圾。"},
+{p:"～おきに",f:"おきに",c:"名詞（時間・距离等）＋おきに",m:"每隔…（间隔周期）",e:"この電車は5分＿＿＿に来る。",t:"这趟电车每隔 5 分钟来一班。"},
+{p:"～ごとに",f:"ごとに",c:"名詞＋ごとに／動詞辞書形＋ごとに",m:"每…；每次…",e:"会う＿＿＿に、日本語が上手になっている。",t:"每次见面，日语都变得更好了。"},
+{p:"～ずにはいられない",f:"ずにはいられない",c:"動詞ない形＋ずにはいられない",m:"不由得…；忍不住…",e:"この映画を見ると、泣か＿＿＿。",t:"看这部电影，不由得流泪。"},
+{p:"～てたまらない",f:"てたまらない",c:"動詞・い形て形＋たまらない／な形＋でたまらない",m:"…得不得了；…得受不了",e:"今日は暑く＿＿＿。",t:"今天热得受不了。"},
+{p:"～てならない",f:"てならない",c:"動詞・い形て形＋ならない／な形＋でならない",m:"不由得…；…得不行（自然涌现的感情）",e:"彼のことが心配で＿＿＿。",t:"不由得担心他。"},
+{p:"～にたえない",f:"にたえない",c:"動詞辞書形＋にたえない／名詞＋にたえない",m:"不堪…；不胜…（感激/遗憾）",e:"彼の話は聞く＿＿＿。",t:"他的话不堪入耳。"},
+{p:"～に足る",f:"に足る",c:"動詞辞書形＋に足る",m:"值得…；足以…（书面）",e:"彼は信頼＿＿＿人物だ。",t:"他是值得信赖的人。"},
+{p:"～まい",f:"まい",c:"動詞辞書形・ます形＋まい",m:"绝不…（决心）；大概不会…（推测，书面）",e:"もう二度と遅刻する＿＿＿。",t:"我再也不迟到了。"},
+{p:"～というものだ",f:"というものだ",c:"動詞・い形普通形＋というものだ／名詞・な形＋というものだ",m:"这才是…（表达主张、常识）",e:"努力したから成功した。これが実力＿＿＿。",t:"努力了所以成功了，这就是实力。"},
+{p:"～というものではない",f:"というものではない",c:"動詞・い形普通形＋というものではない／名詞・な形＋というものではない",m:"并不是说…就（一定好）",e:"お金があれば幸せだ＿＿＿。",t:"并不是有钱就幸福。"},
+{p:"～わけがない",f:"わけがない",c:"動詞・い形普通形＋わけがない／名詞・な形＋であるわけがない",m:"不可能…；不会…",e:"こんなに難しい問題、私に解ける＿＿＿。",t:"这么难的问题，我怎么可能解得出来。"},
+{p:"～わけではない",f:"わけではない",c:"動詞・い形普通形＋わけではない／名詞・な形＋であるわけではない",m:"并不是…（部分否定）",e:"嫌いな＿＿＿が、食べられないこともない。",t:"并不是讨厌，只是吃不了。"},
+{p:"～わけにはいかない",f:"わけにはいかない",c:"動詞辞書形＋わけにはいかない",m:"（出于情理）不能…",e:"約束したので、行かない＿＿＿。",t:"因为约好了，所以不能不去。"},
+{p:"～ものだから",f:"ものだから",c:"動詞・い形普通形＋ものだから／名詞・な形＋なものだから",m:"因为…（辩解理由，口语）",e:"道が混んでいた＿＿＿、遅刻してしまった。",t:"因为路上堵车，所以迟到了。"},
+{p:"～ものなら",f:"ものなら",c:"動詞可能形・辞書形＋ものなら",m:"如果能…的话（就试试）",e:"やれる＿＿＿、やってみなさい。",t:"能做的话，你就试试。"},
+{p:"～ようがない",f:"ようがない",c:"動詞ます形＋ようがない",m:"无法…；无从…",e:"住所も知らないので、連絡のし＿＿＿。",t:"连地址都不知道，没法联系。"},
+{p:"～ようとしている",f:"ようとしている",c:"動詞意志形＋としている",m:"即将…；正要…",e:"日が沈もう＿＿＿。",t:"太阳即将落山。"},
+{p:"～べき",f:"べき",c:"動詞辞書形＋べき（する→すべき）",m:"应该…（道义上）",e:"学生は勉強す＿＿＿だ。",t:"学生应该学习。"},
+{p:"～べきではない",f:"べきではない",c:"動詞辞書形＋べきではない",m:"不应该…",e:"人の悪口を言う＿＿＿。",t:"不应该说别人坏话。"},
+{p:"～べく",f:"べく",c:"動詞辞書形＋べく",m:"为了…（书面语）",e:"彼は夢をかなえる＿＿＿、毎日努力している。",t:"为了实现梦想，他每天努力。"},
+{p:"～までもない",f:"までもない",c:"動詞辞書形＋までもない",m:"用不着…；不必…",e:"言う＿＿＿、彼は優秀だ。",t:"不用说，他很优秀。"},
+{p:"～には及ばない",f:"には及ばない",c:"動詞辞書形＋には及ばない",m:"不必…；用不着…",e:"心配する＿＿＿。",t:"不必担心。"},
+{p:"～に限る",f:"に限る",c:"動詞辞書形＋に限る／名詞＋に限る",m:"…是最好的；最好…",e:"疲れたときは寝る＿＿＿。",t:"累的时候最好睡觉。"},
+{p:"～てからでないと",f:"てからでないと",c:"動詞て形＋からでないと",m:"不先…就不能…",e:"資料を読ん＿＿＿、判断できない。",t:"不先读资料，就无法判断。"},
+{p:"～ばかりに",f:"ばかりに",c:"動詞・い形普通形＋ばかりに／名詞・な形＋であるばかりに",m:"就因为…（导致坏结果）",e:"彼の言葉を信じた＿＿＿、大金を失った。",t:"就因为相信了他的话，损失了一大笔钱。"},
+{p:"～としても",f:"としても",c:"動詞・い形普通形＋としても／名詞・な形＋だとしても",m:"即使…也…",e:"たとえ失敗した＿＿＿、後悔はしない。",t:"即使失败了，也不后悔。"},
+{p:"～としたら",f:"としたら",c:"動詞・い形普通形＋としたら／名詞・な形＋だとしたら",m:"如果…的话（假设）",e:"宝くじが当たった＿＿＿、何をしますか。",t:"如果中了彩票，你会做什么？"},
+{p:"～にしても",f:"にしても",c:"動詞・い形普通形＋にしても／名詞・な形＋であるにしても",m:"即使…也；就算…（让步）",e:"忙しい＿＿＿、連絡くらいできるはずだ。",t:"就算再忙，联系一下总可以吧。"},
+{p:"～わりに",f:"わりに",c:"動詞・い形普通形＋わりに／名詞・な形＋であるわりに",m:"与…相比却…（不相称）",e:"値段の＿＿＿、料理がおいしい。",t:"与价格相比，菜很好吃。"},
+{p:"～くせに",f:"くせに",c:"動詞・い形普通形＋くせに／名詞＋のくせに／な形＋なくせに",m:"明明…却…（责备、贬义）",e:"子供の＿＿＿、生意気なことを言う。",t:"明明是个孩子，却说大话。"},
+{p:"～もの",f:"もの",c:"動詞・い形普通形＋もの／名詞・な形＋だもの",m:"因为…嘛（撒娇、辩解，口语）",e:"だって、わからなかったんだ＿＿＿。",t:"因为人家没弄懂嘛。"},
+{p:"～というより",f:"というより",c:"名詞・普通形＋というより",m:"与其说…不如说…",e:"彼は慎重だ＿＿＿、臆病なのだ。",t:"与其说他谨慎，不如说他是胆小。"},
+{p:"～につれて",f:"につれて",c:"動詞辞書形＋につれて／名詞＋につれて",m:"随着…（自然而然地变化）",e:"年を取る＿＿＿、忘れっぽくなる。",t:"随着年龄增长，变得健忘。"},
+{p:"～に伴って",f:"に伴って",c:"動詞辞書形＋に伴って／名詞＋に伴って",m:"随着…（伴随发生）",e:"人口の増加＿＿＿、住宅問題が深刻化した。",t:"随着人口增加，住宅问题变得严重。"},
+{p:"～に従って",f:"に従って",c:"動詞辞書形＋に従って／名詞＋に従って",m:"随着…；按照…",e:"山を登る＿＿＿、気温が下がる。",t:"随着登山，气温下降。"},
+{p:"～とともに",f:"とともに",c:"動詞辞書形＋とともに／名詞＋とともに",m:"随着…；和…一起",e:"技術の進歩＿＿＿、生活が便利になった。",t:"随着技术进步，生活变得便利了。"}
+];
+
+const DATA_N3 = [
+{p:"～間に",f:"間に",c:"動詞辞書形・ている形＋間に／名詞＋の間に",m:"在…期间（期间内发生某事）",e:"私が留守の＿＿＿、友達が来た。",t:"我不在家的期间，朋友来过。"},
+{p:"～おかげで",f:"おかげで",c:"動詞・い形普通形＋おかげで／名詞＋のおかげで",m:"多亏…；托…的福（好结果）",e:"先生の＿＿＿、合格できた。",t:"多亏了老师，才及格了。"},
+{p:"～せいで",f:"せいで",c:"動詞・い形普通形＋せいで／名詞＋のせいで",m:"都怪…；因为…（坏结果）",e:"寝坊した＿＿＿、遅刻した。",t:"因为睡过头，迟到了。"},
+{p:"～ために",f:"ために",c:"動詞辞書形＋ために／名詞＋のために",m:"为了…（目的）；因为…（原因，书面）",e:"日本に留学する＿＿＿、お金を貯めている。",t:"为了去日本留学，正在攒钱。"},
+{p:"～ように",f:"ように",c:"動詞辞書形・ない形＋ように",m:"为了（能）…（目标、期望）",e:"日本語が上手になる＿＿＿、毎日勉強している。",t:"为了学好日语，每天都在学习。"},
+{p:"～ところだ",f:"ところだ",c:"動詞辞書形／ている形／た形＋ところだ",m:"正要…／正在…／刚刚…",e:"今、出かける＿＿＿。",t:"现在正要出门。"},
+{p:"～たばかり",f:"たばかり",c:"動詞た形＋ばかり",m:"刚刚…（主观觉得时间短）",e:"日本に来た＿＿＿で、まだよくわからない。",t:"刚来日本不久，还不太了解。"},
+{p:"～たところ",f:"たところ",c:"動詞た形＋ところ",m:"刚…（动作刚结束）",e:"会議が終わった＿＿＿だ。",t:"会议刚刚结束。"},
+{p:"～はずだ",f:"はずだ",c:"動詞・い形普通形＋はずだ／名詞＋のはずだ／な形＋なはずだ",m:"按理应该…（有根据的推测）",e:"彼はこの道に詳しいから、知っている＿＿＿。",t:"他对这条路很熟，应该知道。"},
+{p:"～はずがない",f:"はずがない",c:"動詞・い形普通形＋はずがない／名詞＋のはずがない",m:"不可能…（否定推测）",e:"あんなに優しい人が嘘をつく＿＿＿。",t:"那么温和的人不可能说谎。"},
+{p:"～わけだ",f:"わけだ",c:"動詞・い形普通形＋わけだ／名詞・な形＋であるわけだ",m:"难怪…；也就是说…",e:"彼は10年も日本に住んでいる。日本語が上手な＿＿＿。",t:"他在日本住了十年，难怪日语好。"},
+{p:"～ことになる",f:"ことになる",c:"動詞辞書形・ない形＋ことになる",m:"（客观结果）决定…；变成…局面",e:"来月から大阪に転勤する＿＿＿。",t:"下个月起（结果变成）调到去大阪工作。"},
+{p:"～ことにする",f:"ことにする",c:"動詞辞書形・ない形＋ことにする",m:"（自己）决定…",e:"今日からタバコをやめる＿＿＿。",t:"从今天起决定戒烟。"},
+{p:"～ことにしている",f:"ことにしている",c:"動詞辞書形・ない形＋ことにしている",m:"坚持…（个人习惯、自我规定）",e:"毎朝ジョギングする＿＿＿。",t:"坚持每天早上慢跑。"},
+{p:"～ようになる",f:"ようになる",c:"動詞辞書形＋ようになる／ない形＋ようになる",m:"变得会…；逐渐…（变化）",e:"日本語が少し話せる＿＿＿。",t:"渐渐会说一点日语了。"},
+{p:"～ようにする",f:"ようにする",c:"動詞辞書形・ない形＋ようにする",m:"努力做到…；注意…",e:"毎日野菜を食べる＿＿＿。",t:"努力做到每天吃蔬菜。"},
+{p:"～ようにしている",f:"ようにしている",c:"動詞辞書形・ない形＋ようにしている",m:"坚持做到…（习惯）",e:"夜は甘いものを食べない＿＿＿。",t:"坚持晚上不吃甜食。"},
+{p:"～ようとする",f:"ようとする",c:"動詞意志形＋とする",m:"试图…；正要…",e:"寝よう＿＿＿たとき、電話が鳴った。",t:"正要睡觉的时候，电话响了。"},
+{p:"～そうだ（様態）",f:"そうだ",c:"動詞ます形＋そうだ／い形語幹＋そうだ／な形語幹＋そうだ",m:"看起来…；好像要…（样态）",e:"このケーキ、おいし＿＿＿。",t:"这个蛋糕看起来很好吃。"},
+{p:"～そうだ（伝聞）",f:"そうだ",c:"動詞・い形普通形＋そうだ／名詞・な形＋だそうだ",m:"听说…（传闻）",e:"明日は雨が降る＿＿＿。",t:"听说明天要下雨。"},
+{p:"～らしい",f:"らしい",c:"動詞・い形普通形＋らしい／名詞＋らしい",m:"好像…（有根据的推测）",e:"彼は今日来ない＿＿＿。",t:"他今天好像不来。"},
+{p:"～みたいだ",f:"みたいだ",c:"動詞・い形普通形＋みたいだ／名詞＋みたいだ",m:"好像…（比喻、推测，口语）",e:"彼女は人形＿＿＿かわいい。",t:"她像洋娃娃一样可爱。"},
+{p:"～ようだ",f:"ようだ",c:"動詞・い形普通形＋ようだ／名詞＋のようだ",m:"好像…（基于五感的判断）",e:"誰か来た＿＿＿。",t:"好像有人来了。"},
+{p:"～かもしれない",f:"かもしれない",c:"動詞・い形普通形＋かもしれない／名詞・な形＋かもしれない",m:"也许…；可能…",e:"明日は寒くなる＿＿＿。",t:"明天也许会变冷。"},
+{p:"～とは限らない",f:"とは限らない",c:"動詞・い形普通形＋とは限らない／名詞・な形＋だとは限らない",m:"未必…；不一定…",e:"高いものがいい＿＿＿。",t:"贵的东西未必就好。"},
+{p:"～に決まっている",f:"に決まっている",c:"動詞・い形普通形＋に決まっている／名詞・な形＋に決まっている",m:"肯定…；一定…（口语）",e:"こんなに勉強したんだから、受かる＿＿＿。",t:"学了这么多，肯定能过。"},
+{p:"～たがる",f:"たがる",c:"動詞ます形＋たがる",m:"（第三人称）想…；总想…",e:"子供は甘いものを食べ＿＿＿。",t:"小孩子总想吃甜的。"},
+{p:"～がる",f:"がる",c:"い形語幹・な形語幹＋がる",m:"（第三人称）觉得…；表现出…",e:"妹は注射を怖＿＿＿。",t:"妹妹害怕打针。"},
+{p:"～つもりだ",f:"つもりだ",c:"動詞辞書形・ない形＋つもりだ",m:"打算…（主观计划）",e:"来年、日本へ留学する＿＿＿。",t:"我打算明年去日本留学。"},
+{p:"～予定だ",f:"予定だ",c:"動詞辞書形＋予定だ／名詞＋の予定だ",m:"预定…（客观安排）",e:"来月、出張に行く＿＿＿。",t:"预定下个月出差。"},
+{p:"～ことだ",f:"ことだ",c:"動詞辞書形＋ことだ／ない形＋ことだ",m:"…是很重要的（忠告）",e:"健康のためには、早く寝る＿＿＿。",t:"为了健康，重要的是早睡。"},
+{p:"～ものだ",f:"ものだ",c:"動詞・い形普通形＋ものだ",m:"应该…（一般常识）；啊…（感慨、回忆）",e:"学生は勉強する＿＿＿。",t:"学生就应该学习。"},
+{p:"～ば～ほど",f:"ほど",c:"動詞・い形ば形＋同动词・い形辞書形＋ほど",m:"越…越…",e:"考えれば考える＿＿＿、わからなくなる。",t:"越想越不明白。"},
+{p:"～ぐらい",f:"ぐらい",c:"名詞＋ぐらい／動詞普通形＋ぐらい",m:"大约…；…的程度",e:"駅まで歩いて10分＿＿＿かかる。",t:"走到车站大约要 10 分钟。"},
+{p:"～ほど～ない",f:"ほど",c:"名詞＋ほど＋否定",m:"不如…；没有比…更…",e:"今年の夏は去年＿＿＿暑くない。",t:"今年夏天不如去年热。"},
+{p:"～さえ",f:"さえ",c:"名詞＋さえ",m:"连…都…（举最低限的例子）",e:"忙しくて、寝る時間＿＿＿ない。",t:"忙得连睡觉的时间都没有。"},
+{p:"～でも（極端な例）",f:"でも",c:"名詞＋でも",m:"连…都…（举极端例子）",e:"この問題は子供＿＿＿わかる。",t:"这个问题连小孩都懂。"},
+{p:"～なんて",f:"なんて",c:"名詞・普通形＋なんて",m:"…之类的；竟然…（轻视、惊讶）",e:"彼が嘘をつく＿＿＿、信じられない。",t:"他竟然说谎，难以置信。"},
+{p:"～こそ",f:"こそ",c:"名詞＋こそ",m:"正是…；才是…（强调）",e:"今年＿＿＿、絶対に合格したい。",t:"正是今年，一定要通过。"},
+{p:"～しか～ない",f:"しか",c:"名詞＋しか＋否定",m:"只有…（限定，常带遗憾语气）",e:"財布には100円＿＿＿ない。",t:"钱包里只有 100 日元。"},
+{p:"～ばかりでなく",f:"ばかりでなく",c:"名詞＋ばかりでなく／動詞・い形普通形＋ばかりでなく",m:"不仅…（书面）",e:"彼は歌＿＿＿、踊りも上手だ。",t:"他不仅会唱歌，跳舞也很好。"},
+{p:"～だけでなく",f:"だけでなく",c:"名詞＋だけでなく／動詞・い形普通形＋だけでなく",m:"不仅…而且…",e:"日本語＿＿＿、英語も勉強している。",t:"不仅学日语，也在学英语。"},
+{p:"～はもちろん",f:"はもちろん",c:"名詞＋はもちろん",m:"…自不必说（口语）",e:"彼は英語＿＿＿、フランス語も話せる。",t:"他英语自不必说，法语也会说。"},
+{p:"～に対して",f:"に対して",c:"名詞＋に対して",m:"对…（对象）；与…相对（对比）",e:"先生は学生＿＿＿親切だ。",t:"老师对学生很亲切。"},
+{p:"～について",f:"について",c:"名詞＋について",m:"关于…",e:"日本文化＿＿＿研究している。",t:"正在研究日本文化。"},
+{p:"～にとって",f:"にとって",c:"名詞＋にとって",m:"对…来说（立场、评价）",e:"私＿＿＿、家族が一番大切だ。",t:"对我来说，家人最重要。"},
+{p:"～として",f:"として",c:"名詞＋として",m:"作为…（身份、立场）",e:"彼は留学生＿＿＿日本に来た。",t:"他作为留学生来到了日本。"},
+{p:"～によって",f:"によって",c:"名詞＋によって",m:"根据…而不同；由于…；被…（被动施动者）",e:"人＿＿＿考え方が違う。",t:"想法因人而异。"},
+{p:"～によると",f:"によると",c:"名詞＋によると／によれば",m:"据…说；根据…（传闻来源）",e:"天気予報＿＿＿、明日は晴れるそうだ。",t:"据天气预报说，明天是晴天。"},
+{p:"～かどうか",f:"かどうか",c:"動詞・い形普通形＋かどうか／名詞・な形＋かどうか",m:"是否…",e:"彼が来る＿＿＿、わからない。",t:"不知道他是否来。"},
+{p:"～やすい",f:"やすい",c:"動詞ます形＋やすい",m:"容易…；易于…",e:"このペンは書き＿＿＿。",t:"这支笔很好写。"},
+{p:"～にくい",f:"にくい",c:"動詞ます形＋にくい",m:"难以…；不好…",e:"この靴は歩き＿＿＿。",t:"这双鞋不好走路。"},
+{p:"～始める",f:"始める",c:"動詞ます形＋始める",m:"开始…（复合动词）",e:"雨が降り＿＿＿た。",t:"开始下雨了。"},
+{p:"～出す",f:"出す",c:"動詞ます形＋出す",m:"突然…起来（突发）",e:"急に泣き＿＿＿た。",t:"突然哭了起来。"},
+{p:"～続ける",f:"続ける",c:"動詞ます形＋続ける",m:"持续…；一直…",e:"3時間も走り＿＿＿た。",t:"连续跑了三个小时。"},
+{p:"～終わる",f:"終わる",c:"動詞ます形＋終わる",m:"…完（复合动词）",e:"やっと宿題をやり＿＿＿た。",t:"终于把作业做完了。"},
+{p:"～まま",f:"まま",c:"動詞た形＋まま／名詞＋のまま",m:"保持…的状态（就…）",e:"窓を開けた＿＿＿寝てしまった。",t:"开着窗户就睡着了。"},
+{p:"～っぱなし",f:"っぱなし",c:"動詞ます形＋っぱなし",m:"一直…放着不管（负面）",e:"テレビをつけ＿＿＿で、出かけてしまった。",t:"电视一直开着，就出门了。"},
+{p:"～代わりに",f:"代わりに",c:"動詞普通形＋代わりに／名詞＋の代わりに",m:"代替…；作为交换",e:"母の＿＿＿、私が料理を作った。",t:"代替妈妈，我做了饭。"},
+{p:"～とおりに",f:"とおりに",c:"動詞辞書形・た形＋とおりに／名詞＋のとおりに",m:"按照…；正如…",e:"私が言う＿＿＿、やってください。",t:"请按我说的做。"},
+{p:"～場合",f:"場合",c:"動詞・い形普通形＋場合／名詞＋の場合",m:"…的情况下；如果…",e:"雨の＿＿＿、試合は中止だ。",t:"下雨的话，比赛取消。"},
+{p:"～以外",f:"以外",c:"名詞＋以外",m:"除了…之外",e:"日曜日＿＿＿はいつでも暇だ。",t:"除了星期天，随时都有空。"},
+{p:"～ずつ",f:"ずつ",c:"名詞（数量）＋ずつ",m:"每…各…；一点一点地",e:"一人に一つ＿＿＿配る。",t:"给每人各发一个。"},
+{p:"～ことはない",f:"ことはない",c:"動詞辞書形＋ことはない",m:"没有必要…；不必…",e:"そんなに心配する＿＿＿。",t:"没有必要那么担心。"},
+{p:"～必要がある",f:"必要がある",c:"動詞辞書形＋必要がある／ない形＋必要がある",m:"有必要…",e:"毎日練習する＿＿＿。",t:"有必要每天练习。"},
+{p:"～ということだ",f:"ということだ",c:"動詞・い形普通形＋ということだ／名詞・な形＋だということだ",m:"也就是说…；听说…",e:"彼は来月結婚する＿＿＿。",t:"听说他下个月结婚。"},
+{p:"～とのことだ",f:"とのことだ",c:"動詞・い形普通形＋とのことだ／名詞・な形＋だとのことだ",m:"据说…（书面传闻）",e:"無事に到着した＿＿＿。",t:"据说已经平安到达。"},
+{p:"～までに",f:"までに",c:"動詞辞書形＋までに／名詞＋までに",m:"在…之前（完成，期限）",e:"金曜日＿＿＿、レポートを出してください。",t:"请在星期五之前交报告。"},
+{p:"～まで",f:"まで",c:"名詞＋まで／動詞辞書形＋まで",m:"到…为止；甚至…",e:"夜遅く＿＿＿働いた。",t:"工作到深夜。"},
+{p:"～ばかりだ",f:"ばかりだ",c:"動詞辞書形＋ばかりだ",m:"一味地…；越来越…（负面单向）",e:"物価は上がる＿＿＿。",t:"物价一味地上涨。"},
+{p:"～一方だ",f:"一方だ",c:"動詞辞書形＋一方だ",m:"越来越…（单向变化）",e:"日本語は上手になる＿＿＿。",t:"日语越来越好。"},
+{p:"～ついでに",f:"ついでに",c:"動詞辞書形・た形＋ついでに／名詞＋のついでに",m:"顺便…",e:"買い物の＿＿＿、銀行に行った。",t:"买东西时顺便去了银行。"},
+{p:"～たとたん",f:"たとたん",c:"動詞た形＋とたん（に）",m:"刚一…就…（紧接着发生）",e:"家を出た＿＿＿、雨が降り出した。",t:"刚一出门，就下起雨来。"},
+{p:"～さえ～ば",f:"ば",c:"動詞ます形＋さえすれば／名詞＋さえ＋ば",m:"只要…就…",e:"お金さえあれ＿＿＿、何でも買える。",t:"只要有钱，什么都能买。"},
+{p:"～てくる",f:"てくる",c:"動詞て形＋くる",m:"…来（趋向）；一直…到现在；开始…起来",e:"雨が降っ＿＿＿た。",t:"下起雨来了。"},
+{p:"～ていく",f:"ていく",c:"動詞て形＋いく",m:"…去（趋向）；今后继续…",e:"これからも日本語を勉強し＿＿＿。",t:"今后也要继续学日语。"},
+{p:"～てしまう",f:"てしまう",c:"動詞て形＋しまう",m:"…完了；糟糕，…了（遗憾）",e:"財布を忘れ＿＿＿た。",t:"糟糕，把钱包忘了。"},
+{p:"～ておく",f:"ておく",c:"動詞て形＋おく",m:"事先…好",e:"来客の前に部屋を掃除し＿＿＿。",t:"客人来之前把房间打扫好。"},
+{p:"～てある",f:"てある",c:"動詞て形＋ある",m:"（人为结果的）…着",e:"壁に地図が貼っ＿＿＿。",t:"墙上贴着地图。"},
+{p:"～ことがある",f:"ことがある",c:"動詞辞書形・ない形＋ことがある／動詞た形＋ことがある",m:"有时…；曾经…过",e:"たまに朝ごはんを食べない＿＿＿。",t:"偶尔不吃早饭。"},
+{p:"～ことができる",f:"ことができる",c:"動詞辞書形＋ことができる",m:"能…；会…",e:"漢字を1000字読む＿＿＿。",t:"能读一千个汉字。"},
+{p:"～ように言う",f:"ように言う",c:"動詞辞書形・ない形＋ように言う",m:"转告…；要求…（间接引语）",e:"母に早く帰る＿＿＿言われた。",t:"妈妈让我早点回去。"},
+{p:"～という",f:"という",c:"名詞＋という＋名詞",m:"叫做…的…（名称、内容）",e:"これは何＿＿＿花ですか。",t:"这是什么花？"},
+{p:"～にしては",f:"にしては",c:"名詞＋にしては／動詞普通形＋にしては",m:"就…而言却…（与预期不符）",e:"初めて＿＿＿、上手にできた。",t:"就第一次来说，做得很好。"},
+{p:"～から～にかけて",f:"にかけて",c:"名詞＋から＋名詞＋にかけて",m:"从…到…（时间/空间范围）",e:"秋から冬＿＿＿、雨が多い。",t:"从秋天到冬天，雨水很多。"},
+{p:"～と言われている",f:"と言われている",c:"普通形＋と言われている",m:"据说…；普遍认为…",e:"ここは昔、海だった＿＿＿。",t:"据说这里从前是海。"},
+{p:"～を込めて",f:"を込めて",c:"名詞＋を込めて",m:"满怀…；倾注…",e:"感謝の気持ち＿＿＿、手紙を書いた。",t:"满怀感激之情写了信。"},
+{p:"～か何か",f:"か何か",c:"名詞＋か何か",m:"…什么的；…之类的",e:"のどが渇いたから、お茶＿＿＿飲みたい。",t:"口渴了，想喝点茶什么的。"}
+];
+DATA.forEach(d => { if (!d.lv) d.lv = "N2"; });
+DATA_N3.forEach(d => { d.lv = "N3"; DATA.push(d); });
+
+// ---------- 发音（网易有道优先 → 谷歌兜底 → 系统语音） ----------
+let jpVoice = null;
+function loadVoices() { if (!window.speechSynthesis) return; const vs = window.speechSynthesis.getVoices(); jpVoice = vs.find(v => v.lang && v.lang.toLowerCase().startsWith("ja")) || null; }
+if (window.speechSynthesis) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+const _audCache = {};
+let _ydBlockedUntil = 0;
+function speak(text) {
+  const clean = String(text).replace(/[（(][^（()）]*[)）]/g, "").replace(/～/g, "").replace(/＿/g, "").trim();
+  if (!clean) return;
+  // 短文本（单词/句型）走网易有道发音；长句或道被限流时走谷歌
+  if (clean.length <= 15 && Date.now() > _ydBlockedUntil) {
+    playAudio("https://dict.youdao.com/dictvoice?type=2&audio=" + encodeURIComponent(clean), function(ok) {
+      if (!ok) { _ydBlockedUntil = Date.now() + 30000; playGoogle(clean); }
+    });
+  } else {
+    playGoogle(clean);
+  }
+}
+function playGoogle(clean) {
+  playAudio("https://translate.google.com/translate_tts?ie=UTF-8&q=" + encodeURIComponent(clean) + "&tl=ja&client=tw-ob", function(ok) {
+    if (!ok) sysSpeak(clean);
+  });
+}
+function sysSpeak(clean) {
+  if (window.speechSynthesis && jpVoice) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "ja-JP"; u.voice = jpVoice; u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  }
+}
+function playAudio(url, cb) {
+  if (_audCache[url]) { const a = _audCache[url]; a.currentTime = 0; a.play().catch(function(){}); cb(true); return; }
+  const a = new Audio(url);
+  let done = false;
+  const fail = function() { if (!done) { done = true; cb(false); } };
+  a.onerror = fail;
+  a.oncanplaythrough = function() { if (!done) { done = true; _audCache[url] = a; cb(true); } };
+  a.play().then(function(){}).catch(fail);
+}
+
+// ---------- 状态 ----------
+const LS_KEY = "n2grammar_v1";
+const INTERVALS = [0, 1, 2, 4, 8, 16];
+let S = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(LS_KEY)); if (s && s.cards) return s; } catch(e){}
+  return { cards: {}, date: "", todayDone: 0, newDone: 0 };
+}
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function todayStr() { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function rollDate() { const t = todayStr(); if (S.date !== t) { S.date = t; S.todayDone = 0; S.newDone = 0; } }
+
+let CUR = "全部";
+function curList() { return DATA.map((d,i)=>i).filter(i => CUR === "全部" || DATA[i].lv === CUR); }
+
+// ---------- 学习队列 ----------
+let queue = [], reQueued = {};
+function cardState(id) { return S.cards[id] || { box: -1, due: 0 }; } // box -1 = 未学习
+function isDue(st) { if (st.box === -1) return false; const due = new Date(st.due); const today = new Date(todayStr()+"T00:00:00"); return due <= today; }
+function buildQueue() {
+  rollDate();
+  queue = []; reQueued = {};
+  const due = curList().filter(i => { const st = cardState(i); return st.box !== -1 && isDue(st); });
+  const learned = Object.keys(S.cards).length;
+  const newSlots = Math.max(0, dailyNew() - S.newDone);
+  const newCards = curList().filter(i => cardState(i).box === -1).slice(0, newSlots);
+  queue = [...due, ...newCards];
+}
+function dailyNew() { return parseInt(document.getElementById("dailyNew").value || "10", 10); }
+
+function showLearnCard() {
+  if (queue.length === 0) {
+    document.getElementById("learnCard").style.display = "none";
+    document.getElementById("learnEmpty").style.display = "block";
+    document.getElementById("learnEmptyText").innerHTML = S.todayDone > 0
+      ? "今天的任务完成了！<br>明天记得回来复习到期卡片。"
+      : "今天没有到期卡片，也没有新卡。可以调整每日新卡数，或再学一组。";
+    return;
+  }
+  document.getElementById("learnCard").style.display = "flex";
+  document.getElementById("learnEmpty").style.display = "none";
+  const i = queue[0];
+  const d = DATA[i];
+  const st = cardState(i);
+  const isNew = st.box === -1;
+  document.getElementById("learnTag").textContent = (isNew ? "新语法" : "复习") + " · " + d.lv + " · " + (isNew ? "第 " + (S.newDone + 1) + " 个" : "记忆箱 " + (st.box + 1));
+  document.getElementById("learnFront").innerHTML = d.p.replace(/～/g, "").replace(/（.*?）/g, "");
+  const back = '<div><span class="lbl">意思</span><span class="cn">' + d.m + '</span></div>' +
+    '<div style="margin-top:10px"><span class="lbl">接续</span><span class="cn">' + d.c + '</span></div>' +
+    '<div style="margin-top:10px"><span class="lbl">例句</span> <button class="speak-btn speak-small" id="speakBack" title="听例句发音">🔊</button></div>' +
+    '<div class="jp">' + d.e.replace(/＿＿＿/g, '<b style="color:#2563eb">' + d.f + '</b>') + '</div>' +
+    '<div class="cn" style="margin-top:4px">' + d.t + '</div>';
+  document.getElementById("learnBack").innerHTML = back;
+  document.getElementById("learnBack").style.display = "none";
+  document.getElementById("learnBtns").style.display = "none";
+  document.getElementById("flipHint").style.display = "block";
+  document.getElementById("learnProg").textContent = "队列剩余 " + queue.length + " 张 | 今日已复习 " + S.todayDone + " 个";
+}
+
+document.getElementById("learnCard").addEventListener("click", function(e) {
+  const sp = e.target.closest(".speak-btn");
+  if (sp) {
+    e.stopPropagation();
+    const i = queue[0]; if (i === undefined) return;
+    const d = DATA[i];
+    speak(sp.id === "speakFront" ? d.p : d.e.replace(/＿＿＿/g, d.f));
+    return;
+  }
+  if (e.target.closest(".btns")) return;
+  document.getElementById("learnBack").style.display = "block";
+  document.getElementById("learnBtns").style.display = "flex";
+  document.getElementById("flipHint").style.display = "none";
+});
+
+document.getElementById("learnBtns").addEventListener("click", function(e) {
+  const r = parseInt(e.target.getAttribute("data-r"), 10);
+  if (isNaN(r)) return;
+  const i = queue.shift();
+  const st = cardState(i);
+  const wasNew = st.box === -1;
+  let box = st.box === -1 ? 0 : st.box;
+  if (r === 2) box = Math.min(box + 1, INTERVALS.length - 1);
+  else if (r === 1) box = Math.max(box - 1, 0);
+  else box = 0;
+  const due = new Date();
+  due.setDate(due.getDate() + INTERVALS[box]);
+  S.cards[i] = { box: box, due: due.toISOString().slice(0,10) };
+  if (r !== 2 && !reQueued[i]) { reQueued[i] = true; queue.push(i); }
+  S.todayDone++;
+  if (wasNew) S.newDone++;
+  save();
+  showLearnCard();
+});
+
+document.getElementById("btnAddMore").addEventListener("click", function() {
+  buildQueue();
+  const extra = curList().filter(i => cardState(i).box === -1 && !queue.includes(i)).slice(0, 10);
+  queue.push(...extra);
+  showLearnCard();
+});
+// ---------- 跨设备同步 ----------
+function exportState() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  document.getElementById("syncArea").value = code;
+  try { navigator.clipboard.writeText(code); } catch(e) {}
+}
+function importState() {
+  const code = document.getElementById("syncArea").value.trim();
+  if (!code) { alert("请先粘贴进度码"); return; }
+  try {
+    const obj = JSON.parse(decodeURIComponent(escape(atob(code))));
+    if (!obj || !obj.cards) throw new Error("bad");
+    S = obj; save(); buildQueue(); showLearnCard(); refreshStat();
+    if (typeof refreshList === "function") refreshList();
+    alert("✅ 进度导入成功！");
+  } catch(e) { alert("进度码无效，请检查是否完整复制"); }
+}
+document.getElementById("btnExport").addEventListener("click", exportState);
+document.getElementById("btnImport").addEventListener("click", importState);
+
+function doReset() { if (confirm("确定要清空全部学习进度吗？")) { S = { cards:{}, date: todayStr(), todayDone:0, newDone:0 }; save(); buildQueue(); showLearnCard(); refreshList(); refreshStat(); } }
+document.getElementById("btnReset").addEventListener("click", doReset);
+document.getElementById("btnReset2").addEventListener("click", doReset);
+document.getElementById("dailyNew").addEventListener("change", function() { buildQueue(); showLearnCard(); refreshStat(); });
+
+// ---------- 测验 ----------
+let quiz = { qs: [], idx: 0, score: 0 };
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startQuiz() {
+  quiz = { qs: [], idx: 0, score: 0 };
+  const ids = shuffle(curList()).slice(0, 10);
+  ids.forEach(i => {
+    if (Math.random() < 0.5) {
+      // 句型 → 意思
+      const wrong = shuffle(curList().filter(j => j !== i)).slice(0,3).map(j => DATA[j].m);
+      const opts = shuffle([DATA[i].m, ...wrong]);
+      quiz.qs.push({ type:"m", idx:i, text:"这个语法点的意思是？<br><b style='font-size:22px'>" + DATA[i].p + "</b>", opts, ans: opts.indexOf(DATA[i].m) });
+    } else {
+      // 例句挖空 → 句型
+      const wrong = shuffle(curList().filter(j => j !== i)).slice(0,3).map(j => j.p);
+      const opts = shuffle([DATA[i].p, ...wrong]);
+      const blanked = DATA[i].e.replace(/＿＿＿/g, "＿＿＿");
+      quiz.qs.push({ type:"p", idx:i, text:"选一个正确的语法点填空：<br>" + blanked.replace(/＿＿＿/g, '<span class="blank">＿＿＿</span>'), opts, ans: opts.indexOf(DATA[i].p) });
+    }
+  });
+  showQuiz();
+}
+function showQuiz() {
+  if (quiz.idx >= quiz.qs.length) {
+    document.getElementById("quizArea").style.display = "none";
+    document.getElementById("quizResult").style.display = "block";
+    document.getElementById("quizScore").textContent = quiz.score + " / " + quiz.qs.length;
+    return;
+  }
+  document.getElementById("quizArea").style.display = "block";
+  document.getElementById("quizResult").style.display = "none";
+  const q = quiz.qs[quiz.idx];
+  document.getElementById("quizTag").textContent = "第 " + (quiz.idx + 1) + " / " + quiz.qs.length + " 题";
+  document.getElementById("quizText").innerHTML = q.text;
+  const box = document.getElementById("quizOpts");
+  box.innerHTML = "";
+  q.opts.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt";
+    b.textContent = o;
+    b.addEventListener("click", function() { answer(k, q.ans, q.idx, b, box); });
+    box.appendChild(b);
+  });
+  document.getElementById("quizProg").textContent = "当前得分 " + quiz.score;
+}
+function answer(k, ans, di, btn, box) {
+  [...box.children].forEach(x => x.disabled = true);
+  if (k === ans) { quiz.score++; btn.classList.add("correct"); }
+  else { btn.classList.add("wrong"); box.children[ans].classList.add("correct"); }
+  const d = DATA[di];
+  const foot = document.createElement("div");
+  foot.style.cssText = "font-size:13px;color:#6b7280;margin-top:10px;line-height:1.7;";
+  foot.innerHTML = "✔ " + d.m + "<br>" + d.e.replace(/＿＿＿/g, '<b style="color:#2563eb">' + d.f + '</b>') + "<br>" + d.t;
+  box.appendChild(foot);
+  const next = document.createElement("button");
+  next.className = "small-btn";
+  next.style.width = "100%";
+  next.textContent = "下一题";
+  next.addEventListener("click", function() { quiz.idx++; showQuiz(); });
+  box.appendChild(next);
+}
+document.getElementById("btnQuizAgain").addEventListener("click", startQuiz);
+
+// ---------- 语法表 ----------
+function refreshList(filter) {
+  const box = document.getElementById("listBox");
+  box.innerHTML = "";
+  const kw = (filter || "").trim().toLowerCase();
+  curList().forEach(i => {
+    const d = DATA[i];
+    if (kw && !(d.p + d.m + d.c).toLowerCase().includes(kw) && !d.t.includes(filter)) return;
+    const div = document.createElement("div");
+    div.className = "list-item";
+    div.innerHTML = '<div class="p">' + d.p + ' <button class="speak-btn speak-small" title="听发音">🔊</button></div><div class="m">' + d.m + '</div>' +
+      '<div class="detail">接续：' + d.c + '<br>例：' + d.e.replace(/＿＿＿/g, '<b style="color:#2563eb">' + d.f + '</b>') + '<br>' + d.t + '</div>';
+    div.addEventListener("click", function(e) {
+      if (e.target.closest(".speak-btn")) { speak(d.p); return; }
+      const det = this.querySelector(".detail"); det.style.display = det.style.display === "block" ? "none" : "block";
+    });
+    box.appendChild(div);
+  });
+  if (!box.children.length) box.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:30px;">没有匹配的语法点</div>';
+}
+document.getElementById("searchBox").addEventListener("input", function() { refreshList(this.value); });
+
+// ---------- 统计 ----------
+function refreshStat() {
+  rollDate();
+  const list = curList();
+  const all = list.length;
+  let nNew = 0, nL = 0, nG = 0, nM = 0;
+  list.forEach(i => { const st = cardState(i); if (st.box === -1) nNew++; else if (st.box <= 2) nL++; else if (st.box === 3) nG++; else nM++; });
+  document.getElementById("statRange").textContent = "范围：" + CUR + "（共" + all + "条）";
+  document.getElementById("stNew").textContent = nNew + " / " + all;
+  document.getElementById("stLearn").textContent = nL;
+  document.getElementById("stGood").textContent = nG;
+  document.getElementById("stMaster").textContent = nM;
+  document.getElementById("stToday").textContent = S.todayDone + " 个";
+}
+
+// ---------- 标签切换 ----------
+const views = { learn: "view-learn", quiz: "view-quiz", list: "view-list", stat: "view-stat" };
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.addEventListener("click", function() {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+    this.classList.add("active");
+    Object.values(views).forEach(v => document.getElementById(v).style.display = "none");
+    document.getElementById(views[this.dataset.t]).style.display = "block";
+    if (this.dataset.t === "quiz") startQuiz();
+    if (this.dataset.t === "list") refreshList(document.getElementById("searchBox").value);
+    if (this.dataset.t === "stat") refreshStat();
+  });
+});
+
+
+// ---------- 级别筛选 ----------
+document.querySelectorAll(".fbtn").forEach(b => {
+  b.addEventListener("click", function() {
+    document.querySelectorAll(".fbtn").forEach(x => x.classList.remove("active"));
+    this.classList.add("active");
+    CUR = this.dataset.lv;
+    buildQueue(); showLearnCard(); refreshStat();
+    if (document.getElementById("view-list").style.display === "block") refreshList(document.getElementById("searchBox").value);
+  });
+});
+
+// ---------- 启动 ----------
+buildQueue();
+showLearnCard();
+refreshStat();
+</script>
+</body>
+</html>
