@@ -43,6 +43,10 @@ header { position:sticky; top:0; background:#fff; box-shadow:0 1px 4px rgba(0,0,
 .speak-btn { border:none; background:#eff6ff; color:#2563eb; width:42px; height:42px; border-radius:50%; font-size:18px; cursor:pointer; flex-shrink:0; }
 .speak-btn:active { background:#dbeafe; }
 .speak-small { width:28px; height:28px; font-size:13px; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; }
+.grp-head { font-weight:700; font-size:15px; margin:16px 2px 8px; color:#1f2937; border-left:4px solid #2563eb; padding-left:8px; }
+.lv-badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:8px; margin-left:6px; vertical-align:middle; }
+.lv-n3 { background:#ecfdf5; color:#059669; }
+.lv-n2 { background:#eff6ff; color:#2563eb; }
 .fbtn { padding:6px 18px; border:1px solid #e5e7eb; border-radius:16px; background:#fff; font-size:13px; cursor:pointer; color:#6b7280; } .fbtn.active { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:600; }
 </style>
 </head>
@@ -574,18 +578,33 @@ function refreshList(filter) {
   const box = document.getElementById("listBox");
   box.innerHTML = "";
   const kw = (filter || "").trim().toLowerCase();
-  curList().forEach(i => {
-    const d = DATA[i];
-    if (kw && !(d.p + d.m + d.c).toLowerCase().includes(kw) && !d.t.includes(filter)) return;
-    const div = document.createElement("div");
-    div.className = "list-item";
-    div.innerHTML = '<div class="p">' + d.p + ' <button class="speak-btn speak-small" title="听发音">🔊</button></div><div class="m">' + d.m + '</div>' +
-      '<div class="detail">接续：' + d.c + '<br>例：' + d.e.replace(/＿＿＿/g, '<b style="color:#2563eb">' + d.f + '</b>') + '<br>' + d.t + '</div>';
-    div.addEventListener("click", function(e) {
-      if (e.target.closest(".speak-btn")) { speak(d.p); return; }
-      const det = this.querySelector(".detail"); det.style.display = det.style.display === "block" ? "none" : "block";
+  const groups = CUR === "全部" ? [["N3", "N3 语法"], ["N2", "N2 语法"]]
+               : CUR === "N3" ? [["N3", "N3 语法"]] : [["N2", "N2 语法"]];
+  groups.forEach(g => {
+    const lv = g[0], label = g[1];
+    const shown = curList().filter(i => {
+      const d = DATA[i];
+      if (d.lv !== lv) return false;
+      if (kw && !(d.p + d.m + d.c).toLowerCase().includes(kw) && !d.t.includes(filter)) return false;
+      return true;
     });
-    box.appendChild(div);
+    if (!shown.length) return;
+    const head = document.createElement("div");
+    head.className = "grp-head";
+    head.textContent = (lv === "N3" ? "📗 " : "📘 ") + label + "（" + shown.length + " 条）";
+    box.appendChild(head);
+    shown.forEach(i => {
+      const d = DATA[i];
+      const div = document.createElement("div");
+      div.className = "list-item";
+      div.innerHTML = '<div class="p">' + d.p + ' <span class="lv-badge ' + (d.lv === "N3" ? "lv-n3" : "lv-n2") + '">' + d.lv + '</span> <button class="speak-btn speak-small" title="听发音">🔊</button></div><div class="m">' + d.m + '</div>' +
+        '<div class="detail">接续：' + d.c + '<br>例：' + d.e.replace(/＿＿＿/g, '<b style="color:#2563eb">' + d.f + '</b>') + '<br>' + d.t + '</div>';
+      div.addEventListener("click", function(e) {
+        if (e.target.closest(".speak-btn")) { speak(d.p); return; }
+        const det = this.querySelector(".detail"); det.style.display = det.style.display === "block" ? "none" : "block";
+      });
+      box.appendChild(div);
+    });
   });
   if (!box.children.length) box.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:30px;">没有匹配的语法点</div>';
 }
